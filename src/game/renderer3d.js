@@ -1112,6 +1112,10 @@ export class OceanRenderer3D {
     this.width = Math.max(320, rect.width);
     this.height = Math.max(320, rect.height);
     this.camera.aspect = this.width / this.height;
+    const portraitBoost = this.camera.aspect < 1
+      ? Math.min(1.45, Math.pow(1 / Math.max(0.5, this.camera.aspect), 0.55))
+      : 1;
+    this.camera.fov = Math.round(54 * portraitBoost);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(this.width, this.height, false);
     if (this.composer) {
@@ -1909,14 +1913,17 @@ export class OceanRenderer3D {
     const isFpp = engine.cameraMode === 'fpp';
     this.angler.headPivot.visible = !isFpp;
 
-    const backDist = isRiver ? 3.25 : 3.65;
-    let targetCamX = bx - 1.28 * cosY - backDist * sinY;
-    let targetCamY = isRiver ? 2.58 : 3.05;
-    let targetCamZ = bz + 1.28 * sinY - backDist * cosY;
+    const isPortrait = (this.camera?.aspect || 1.77) < 0.85;
+    const sideShift = isPortrait ? 0.72 : 1.28;
+    const backDist = (isRiver ? 3.25 : 3.65) + (isPortrait ? 0.9 : 0);
+    let targetCamX = bx - sideShift * cosY - backDist * sinY;
+    let targetCamY = (isRiver ? 2.58 : 3.05) + (isPortrait ? 0.35 : 0);
+    let targetCamZ = bz + sideShift * sinY - backDist * cosY;
 
     const aimShift = pointer.hasMoved ? -(pointer.ndcX || 0) * 4.5 : 0;
-    const baseLookX = bx + (0.45 + aimShift) * cosY + 22 * sinY;
-    const baseLookZ = bz - (0.45 + aimShift) * sinY + 22 * cosY;
+    const lookRightBias = isPortrait ? 0.2 : 0.45;
+    const baseLookX = bx + (lookRightBias + aimShift) * cosY + 22 * sinY;
+    const baseLookZ = bz - (lookRightBias + aimShift) * sinY + 22 * cosY;
     let lookX = baseLookX;
     let lookY = isRiver ? 1.18 : 0.65;
     let lookZ = baseLookZ;

@@ -199,6 +199,11 @@ button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .hud-btn {
@@ -556,6 +561,11 @@ kbd {
 
 .dock-btn:active {
   transform: scale(0.97);
+}
+
+.dock-btn[hidden],
+.primary-action-btn[hidden] {
+  display: none;
 }
 
 .dock-stack-v {
@@ -970,18 +980,270 @@ dialog::backdrop {
 }
 
 @media (max-width: 860px) {
-  .hud-sub-row {
-    grid-template-columns: 1fr auto;
+  .hud-top-stack {
+    inset-block-start: max(0.42rem, env(safe-area-inset-top));
+    inset-inline: max(0.45rem, env(safe-area-inset-left)) max(0.45rem, env(safe-area-inset-right));
+    gap: 0.28rem;
   }
+
+  .hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.28rem;
+  }
+
+  .hud-brand-group {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.28rem;
+  }
+
+  .hud-actions {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0.24rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .hud-actions::-webkit-scrollbar,
+  .lure-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .brand-pill,
+  .mission-pill,
+  .stat-pill,
+  .hud-btn {
+    min-block-size: 2rem;
+    padding-inline: 0.48rem;
+    padding-block: 0.16rem;
+    font-size: 0.74rem;
+    gap: 0.26rem;
+    white-space: nowrap;
+  }
+
+  .brand-btn {
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+
+  .brand-btn img {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+
+  .brand-title {
+    font-size: 0.8rem;
+  }
+
+  .brand-sub,
+  .env-pill,
+  .mission-tag,
+  kbd,
+  .btn-sub,
+  .chum-text {
+    display: none;
+  }
+
+  .scene-switch-tag {
+    font-size: 0.65rem;
+    padding-inline: 0.36rem;
+  }
+
+  .mission-pill {
+    max-inline-size: 42%;
+  }
+
+  #hud-mission-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hud-btn-icon {
+    min-inline-size: 2rem;
+    padding-inline: 0.42rem;
+  }
+
+  .hud-sub-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem;
+  }
+
   .status-banner {
     display: none;
   }
-  .control-dock {
-    justify-content: center;
+
+  .toast-stack {
+    max-inline-size: 100%;
+    gap: 0.25rem;
   }
+
+  .toast {
+    font-size: 0.72rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  .radar-widget {
+    padding: 0.24rem 0.32rem 0.28rem;
+    border-radius: 10px;
+  }
+
+  .radar-header {
+    font-size: 0.56rem;
+    margin-block-end: 0.12rem;
+  }
+
+  #radar-canvas {
+    inline-size: 104px;
+    block-size: 54px;
+  }
+
+  .bite-alert {
+    inset-block-start: 33%;
+    font-size: 0.9rem;
+    padding: 0.52rem 1rem;
+    max-inline-size: 90vw;
+    text-align: center;
+  }
+
+  .fight-hud {
+    inset-block-start: calc(max(0.42rem, env(safe-area-inset-top)) + 4.95rem);
+    inset-block-end: auto;
+    inline-size: min(94vw, 22rem);
+    padding: 0.5rem 0.72rem;
+    border-radius: 14px;
+  }
+
+  .fight-header {
+    font-size: 0.8rem;
+    margin-block-end: 0.32rem;
+  }
+
+  .meter-row {
+    grid-template-columns: 4.4rem 1fr auto;
+    gap: 0.4rem;
+  }
+
+  .control-dock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "lures lures"
+      "move actions";
+    align-items: end;
+    gap: 0.34rem;
+    inset-block-end: max(0.45rem, env(safe-area-inset-bottom));
+    inset-inline: max(0.42rem, env(safe-area-inset-left)) max(0.42rem, env(safe-area-inset-right));
+  }
+
+  .dock-group {
+    padding: 0.28rem;
+    border-radius: 14px;
+    gap: 0.25rem;
+    max-inline-size: 100%;
+  }
+
   .lure-bar {
+    grid-area: lures;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+    inline-size: 100%;
+    gap: 0.2rem;
+    padding: 0.22rem;
+  }
+
+  .lure-slot {
+    flex: 1 0 auto;
+    flex-direction: row;
+    min-inline-size: 0;
+    min-block-size: 2rem;
+    padding: 0.16rem 0.36rem;
+    gap: 0.22rem;
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .lure-dot {
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+  }
+
+  .boat-controls {
+    grid-area: move;
+    touch-action: none;
+  }
+
+  .boat-controls .dock-btn {
+    min-block-size: 2.35rem;
+    min-inline-size: 2.15rem;
+    padding-inline: 0.42rem;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+
+  .boat-controls .dock-btn-sm {
+    min-block-size: 1.55rem;
+    min-inline-size: 2.15rem;
+    padding-inline: 0.32rem;
+    font-size: 0.72rem;
+  }
+
+  .boat-controls .chum-btn {
+    min-inline-size: auto;
+    padding-inline: 0.44rem;
+    gap: 0.22rem;
+  }
+
+  .action-controls {
+    grid-area: actions;
+    justify-self: end;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-end;
+    touch-action: none;
+  }
+
+  .action-controls .dock-btn {
+    min-block-size: 2.2rem;
+    min-inline-size: 2.2rem;
+    padding-inline: 0.52rem;
+    font-size: 0.75rem;
+    border-radius: 10px;
+  }
+
+  .primary-action-btn {
+    min-block-size: 2.75rem;
+    min-inline-size: 6.4rem;
+    padding-inline: 0.85rem;
+    font-size: 0.88rem;
+    border-radius: 12px;
+    touch-action: none;
+  }
+
+  .scene-menu {
+    padding: 0.45rem;
+  }
+
+  .scene-menu-panel {
+    padding: 0.9rem;
+    border-radius: 16px;
+  }
+
+  .scene-grid,
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .dialog-header {
+    padding: 0.9rem 1rem 0.7rem;
+  }
+
+  .dialog-body {
+    padding: 0.85rem 1rem 1rem;
   }
 }
 

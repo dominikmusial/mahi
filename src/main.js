@@ -144,7 +144,7 @@ function syncHud() {
   hudLocation.textContent = `${engine.location.name} • ${engine.location.region}`;
   hudTemp.textContent = engine.location.waterTemp;
   hudChum.textContent = s.chumCount;
-  chumBtnLabel.textContent = `${scene.chumIcon} ${scene.chumActionLabel}`;
+  chumBtnLabel.innerHTML = `<span class="chum-icon" aria-hidden="true">${scene.chumIcon}</span> <span class="chum-text">${scene.chumActionLabel}</span>`;
   radarTitle.textContent = scene.radarTitle;
   radarRange.textContent = `${Math.round(boat.sonarRange / 8.5)} m`;
 
@@ -299,7 +299,12 @@ canvas.addEventListener('pointerleave', () => {
 });
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || modals.isAnyModalOpen() || isMenuOpen()) return;
+  if (e.button !== 0 || e.isPrimary === false || modals.isAnyModalOpen() || isMenuOpen()) return;
+  try {
+    canvas.setPointerCapture?.(e.pointerId);
+  } catch {
+    // Ignore unsupported capture
+  }
   updatePointerCoords(e);
   sound.unlockAndStartAmbient();
   pointer.downOnCanvas = true;
@@ -314,7 +319,7 @@ canvas.addEventListener('pointerdown', (e) => {
   }
 });
 
-window.addEventListener('pointerup', (e) => {
+function handleCanvasPointerRelease(e) {
   if (!pointer.downOnCanvas) return;
   pointer.downOnCanvas = false;
   updatePointerCoords(e);
@@ -326,7 +331,10 @@ window.addEventListener('pointerup', (e) => {
     engine.twitchLure();
   }
   engine.input.reeling = false;
-});
+}
+
+window.addEventListener('pointerup', handleCanvasPointerRelease);
+window.addEventListener('pointercancel', handleCanvasPointerRelease);
 
 window.addEventListener('blur', () => {
   engine.input.left = false;
@@ -338,15 +346,27 @@ window.addEventListener('blur', () => {
 });
 
 function bindHoldButton(btn, onDown, onUp) {
+  let activePointerId = null;
   btn.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary === false) return;
     e.preventDefault();
+    activePointerId = e.pointerId;
+    try {
+      btn.setPointerCapture?.(e.pointerId);
+    } catch {
+      // Ignore unsupported capture
+    }
     sound.unlockAndStartAmbient();
     onDown();
   });
-  const end = () => onUp();
+  const end = (e) => {
+    if (activePointerId !== null && e?.pointerId !== undefined && e.pointerId !== activePointerId) return;
+    activePointerId = null;
+    onUp();
+  };
   btn.addEventListener('pointerup', end);
   btn.addEventListener('pointercancel', end);
-  btn.addEventListener('pointerleave', end);
+  btn.addEventListener('lostpointercapture', end);
 }
 
 bindHoldButton(
