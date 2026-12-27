@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="mahi" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#00f5d4"/>
+      <stop offset="45%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#facc15"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- Mahi-mahi silhouette with iconic steep forehead and long dorsal fin -->
+  <path d="M54 32 C54 22 46 18 36 20 C26 22 18 26 12 31 L4 23 L7 32 L4 41 L12 33 C20 39 34 42 46 39 C52 37 54 35 54 32 Z" fill="url(#mahi)" stroke="#064e3b" stroke-width="1.5"/>
+  <path d="M47 21 C38 14 25 18 16 27 C25 23 36 20 47 21 Z" fill="#06b6d4"/>
+  <circle cx="48" cy="28" r="2.2" fill="#0f172a"/>
+  <circle cx="48.6" cy="27.4" r="0.8" fill="#ffffff"/>
+</svg>
